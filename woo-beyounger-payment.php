@@ -3,7 +3,7 @@
  * Plugin Name: Woo Beyounger Payment
  * Plugin URI: https://beyounger.com/
  * Description: BeyoungerPay tokenized direct payment gateway for WooCommerce.
- * Version: 1.0.14
+ * Version: 1.0.15
  * Author: Carter Chen
  * Text Domain: woo-beyounger-payment
  * Domain Path: /languages
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WOO_BEYOUNGER_PAYMENT_VERSION', '1.0.14' );
+define( 'WOO_BEYOUNGER_PAYMENT_VERSION', '1.0.15' );
 define( 'WOO_BEYOUNGER_PAYMENT_FILE', __FILE__ );
 define( 'WOO_BEYOUNGER_PAYMENT_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -31,7 +31,7 @@ define( 'WOO_BEYOUNGER_PAYMENT_PATH', plugin_dir_path( __FILE__ ) );
 function woo_beyounger_payment_is_gateway_method( $method ) {
 	return in_array(
 		$method,
-		array( 'beyounger', 'beyounger_paypal', 'beyounger_google_pay', 'beyounger_cash_app', 'beyounger_apple_pay', 'beyounger_card_to_crypto' ),
+		array( 'beyounger', 'beyounger_paypal', 'beyounger_google_pay', 'beyounger_cash_app', 'beyounger_apple_pay', 'beyounger_card_to_crypto', 'beyounger_ideal', 'beyounger_blik', 'beyounger_payu', 'beyounger_bancomat_pay' ),
 		true
 	);
 }
@@ -96,7 +96,7 @@ function woo_beyounger_payment_clear_daily_totals( $order_id ) {
 		return;
 	}
 	$method = (string) $order->get_meta( '_beyounger_payment_method', true );
-	if ( ! in_array( $method, array( 'card', 'paypal', 'google_pay', 'cash_app', 'apple_pay', 'card_to_crypto' ), true ) ) {
+	if ( ! in_array( $method, array( 'card', 'paypal', 'google_pay', 'cash_app', 'apple_pay', 'card_to_crypto', 'ideal', 'blik', 'payu', 'bancomat_pay' ), true ) ) {
 		return;
 	}
 	$today = current_time( 'Ymd' );
@@ -300,7 +300,7 @@ function woo_beyounger_payment_show_return_confirmation() {
 	if ( ! $order || ! hash_equals( $order->get_order_key(), (string) $key ) ) {
 		return;
 	}
-	if ( ! in_array( $order->get_payment_method(), array( 'beyounger', 'beyounger_paypal', 'beyounger_google_pay', 'beyounger_cash_app', 'beyounger_apple_pay', 'beyounger_card_to_crypto' ), true ) ) {
+	if ( ! in_array( $order->get_payment_method(), array( 'beyounger', 'beyounger_paypal', 'beyounger_google_pay', 'beyounger_cash_app', 'beyounger_apple_pay', 'beyounger_card_to_crypto', 'beyounger_ideal', 'beyounger_blik', 'beyounger_payu', 'beyounger_bancomat_pay' ), true ) ) {
 		return;
 	}
 	if ( $order->is_paid() ) {
@@ -710,7 +710,7 @@ function woo_beyounger_payment_export_config( array $settings ) {
 		),
 		$settings
 	);
-	foreach ( array( 'card', 'paypal', 'google_pay', 'cash_app', 'apple_pay', 'card_to_crypto' ) as $method ) {
+	foreach ( array( 'card', 'paypal', 'google_pay', 'cash_app', 'apple_pay', 'card_to_crypto', 'ideal', 'blik', 'payu', 'bancomat_pay' ) as $method ) {
 		$settings += array( 'successful_payment_limit_standard_' . $method => '' );
 	}
 	$config = array();
@@ -781,7 +781,7 @@ function woo_beyounger_payment_config_update_keys() {
  * @return array
  */
 function woo_beyounger_payment_method_config_keys() {
-	$methods = array( 'card', 'paypal', 'google_pay', 'cash_app', 'apple_pay', 'card_to_crypto' );
+	$methods = array( 'card', 'paypal', 'google_pay', 'cash_app', 'apple_pay', 'card_to_crypto', 'ideal', 'blik', 'payu', 'bancomat_pay' );
 	$keys    = array( 'supported_card_types_preferred', 'supported_card_types_standard' );
 
 	foreach ( $methods as $method ) {
@@ -809,7 +809,7 @@ function woo_beyounger_payment_sanitize_config_value( $key, $value ) {
 		}
 		return array_values( array_intersect( $brands, $value ) );
 	}
-	if ( in_array( $key, array( 'enabled', 'debug', 'enabled_card', 'enabled_paypal', 'enabled_google_pay', 'enabled_cash_app', 'enabled_apple_pay', 'enabled_card_to_crypto' ), true ) ) {
+	if ( in_array( $key, array( 'enabled', 'debug', 'enabled_card', 'enabled_paypal', 'enabled_google_pay', 'enabled_cash_app', 'enabled_apple_pay', 'enabled_card_to_crypto', 'enabled_ideal', 'enabled_blik', 'enabled_payu', 'enabled_bancomat_pay' ), true ) ) {
 		$value = is_bool( $value ) ? ( $value ? 'yes' : 'no' ) : (string) $value;
 		return wc_string_to_bool( $value ) ? 'yes' : 'no';
 	}
@@ -882,6 +882,10 @@ add_action(
 				$gateways[] = 'WC_Gateway_Beyounger_Cash_App';
 				$gateways[] = 'WC_Gateway_Beyounger_Apple_Pay';
 				$gateways[] = 'WC_Gateway_Beyounger_Card_To_Crypto';
+				$gateways[] = 'WC_Gateway_Beyounger_Ideal';
+				$gateways[] = 'WC_Gateway_Beyounger_Blik';
+				$gateways[] = 'WC_Gateway_Beyounger_PayU';
+				$gateways[] = 'WC_Gateway_Beyounger_Bancomat_Pay';
 				return $gateways;
 			}
 		);
@@ -914,6 +918,10 @@ add_action(
 						$payment_method_registry->register( new WC_Gateway_Beyounger_Blocks( 'beyounger_cash_app' ) );
 						$payment_method_registry->register( new WC_Gateway_Beyounger_Blocks( 'beyounger_apple_pay' ) );
 						$payment_method_registry->register( new WC_Gateway_Beyounger_Blocks( 'beyounger_card_to_crypto' ) );
+						$payment_method_registry->register( new WC_Gateway_Beyounger_Blocks( 'beyounger_ideal' ) );
+						$payment_method_registry->register( new WC_Gateway_Beyounger_Blocks( 'beyounger_blik' ) );
+						$payment_method_registry->register( new WC_Gateway_Beyounger_Blocks( 'beyounger_payu' ) );
+						$payment_method_registry->register( new WC_Gateway_Beyounger_Blocks( 'beyounger_bancomat_pay' ) );
 					}
 				);
 			}

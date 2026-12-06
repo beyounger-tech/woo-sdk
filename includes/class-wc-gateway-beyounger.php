@@ -654,6 +654,282 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 				),
 				'desc_tip'          => true,
 			),
+			'enabled_ideal' => array(
+				'title'   => __( 'iDEAL', 'woo-beyounger-payment' ),
+				'type'    => 'checkbox',
+				'label'   => __( 'Show iDEAL', 'woo-beyounger-payment' ),
+				'default' => 'no',
+			),
+			'channel_ideal' => array(
+				'title'   => __( 'iDEAL Channel', 'woo-beyounger-payment' ),
+				'type'    => 'select',
+				'default' => 'preferred',
+				'options' => array(
+					'preferred' => __( 'Preferred Channel', 'woo-beyounger-payment' ),
+					'standard'  => __( 'Standard Channel', 'woo-beyounger-payment' ),
+				),
+			),
+			'title_ideal' => array(
+				'title'   => __( 'iDEAL Title', 'woo-beyounger-payment' ),
+				'type'    => 'text',
+				'default' => __( 'iDEAL', 'woo-beyounger-payment' ),
+			),
+			'description_ideal' => array(
+				'title'   => __( 'iDEAL Description', 'woo-beyounger-payment' ),
+				'type'    => 'textarea',
+				'default' => __( 'Pay through your bank with iDEAL.', 'woo-beyounger-payment' ),
+			),
+			'min_order_amount_ideal' => array(
+				'title'             => __( 'iDEAL Minimum Order Amount', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide iDEAL when the current order total is below this amount. Default is 0; empty means no minimum.', 'woo-beyounger-payment' ),
+				'default'           => '0',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
+			'max_order_amount_ideal' => array(
+				'title'             => __( 'iDEAL Maximum Order Amount', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide iDEAL when the current order total is above this amount. Default is 500; empty means no maximum.', 'woo-beyounger-payment' ),
+				'default'           => '500',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
+			'successful_payment_limit_ideal' => array(
+				'title'             => __( 'iDEAL Successful Payment Limit (Preferred Customers)', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide iDEAL for Preferred Customers when their successful payments exceed this amount today. Default is 5000; empty means no limit.', 'woo-beyounger-payment' ),
+				'default'           => '5000',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
+			'successful_payment_limit_standard_ideal' => array(
+				'title'             => __( 'iDEAL Successful Payment Limit (Standard Customers)', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide iDEAL for Standard Customers when their successful payments exceed this amount today. Empty means no limit (default).', 'woo-beyounger-payment' ),
+				'default'           => '',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
+			'enabled_blik' => array(
+				'title'   => __( 'BLIK', 'woo-beyounger-payment' ),
+				'type'    => 'checkbox',
+				'label'   => __( 'Show BLIK', 'woo-beyounger-payment' ),
+				'default' => 'no',
+			),
+			'channel_blik' => array(
+				'title'   => __( 'BLIK Channel', 'woo-beyounger-payment' ),
+				'type'    => 'select',
+				'default' => 'preferred',
+				'options' => array(
+					'preferred' => __( 'Preferred Channel', 'woo-beyounger-payment' ),
+					'standard'  => __( 'Standard Channel', 'woo-beyounger-payment' ),
+				),
+			),
+			'title_blik' => array(
+				'title'   => __( 'BLIK Title', 'woo-beyounger-payment' ),
+				'type'    => 'text',
+				'default' => __( 'BLIK', 'woo-beyounger-payment' ),
+			),
+			'description_blik' => array(
+				'title'   => __( 'BLIK Description', 'woo-beyounger-payment' ),
+				'type'    => 'textarea',
+				'default' => __( 'Pay with BLIK and confirm the payment in your banking app.', 'woo-beyounger-payment' ),
+			),
+			'min_order_amount_blik' => array(
+				'title'             => __( 'BLIK Minimum Order Amount', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide BLIK when the current order total is below this amount. Default is 0; empty means no minimum.', 'woo-beyounger-payment' ),
+				'default'           => '0',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
+			'max_order_amount_blik' => array(
+				'title'             => __( 'BLIK Maximum Order Amount', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide BLIK when the current order total is above this amount. Default is 500; empty means no maximum.', 'woo-beyounger-payment' ),
+				'default'           => '500',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
+			'successful_payment_limit_blik' => array(
+				'title'             => __( 'BLIK Successful Payment Limit (Preferred Customers)', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide BLIK for Preferred Customers when their successful payments exceed this amount today. Default is 5000; empty means no limit.', 'woo-beyounger-payment' ),
+				'default'           => '5000',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
+			'successful_payment_limit_standard_blik' => array(
+				'title'             => __( 'BLIK Successful Payment Limit (Standard Customers)', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide BLIK for Standard Customers when their successful payments exceed this amount today. Empty means no limit (default).', 'woo-beyounger-payment' ),
+				'default'           => '',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
+			'enabled_payu' => array(
+				'title'   => __( 'PayU', 'woo-beyounger-payment' ),
+				'type'    => 'checkbox',
+				'label'   => __( 'Show PayU', 'woo-beyounger-payment' ),
+				'default' => 'no',
+			),
+			'channel_payu' => array(
+				'title'   => __( 'PayU Channel', 'woo-beyounger-payment' ),
+				'type'    => 'select',
+				'default' => 'preferred',
+				'options' => array(
+					'preferred' => __( 'Preferred Channel', 'woo-beyounger-payment' ),
+					'standard'  => __( 'Standard Channel', 'woo-beyounger-payment' ),
+				),
+			),
+			'title_payu' => array(
+				'title'   => __( 'PayU Title', 'woo-beyounger-payment' ),
+				'type'    => 'text',
+				'default' => __( 'PayU', 'woo-beyounger-payment' ),
+			),
+			'description_payu' => array(
+				'title'   => __( 'PayU Description', 'woo-beyounger-payment' ),
+				'type'    => 'textarea',
+				'default' => __( 'Pay securely with PayU through BeyoungerPay.', 'woo-beyounger-payment' ),
+			),
+			'min_order_amount_payu' => array(
+				'title'             => __( 'PayU Minimum Order Amount', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide PayU when the current order total is below this amount. Default is 0; empty means no minimum.', 'woo-beyounger-payment' ),
+				'default'           => '0',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
+			'max_order_amount_payu' => array(
+				'title'             => __( 'PayU Maximum Order Amount', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide PayU when the current order total is above this amount. Default is 500; empty means no maximum.', 'woo-beyounger-payment' ),
+				'default'           => '500',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
+			'successful_payment_limit_payu' => array(
+				'title'             => __( 'PayU Successful Payment Limit (Preferred Customers)', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide PayU for Preferred Customers when their successful payments exceed this amount today. Default is 5000; empty means no limit.', 'woo-beyounger-payment' ),
+				'default'           => '5000',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
+			'successful_payment_limit_standard_payu' => array(
+				'title'             => __( 'PayU Successful Payment Limit (Standard Customers)', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide PayU for Standard Customers when their successful payments exceed this amount today. Empty means no limit (default).', 'woo-beyounger-payment' ),
+				'default'           => '',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
+			'enabled_bancomat_pay' => array(
+				'title'   => __( 'BANCOMAT Pay', 'woo-beyounger-payment' ),
+				'type'    => 'checkbox',
+				'label'   => __( 'Show BANCOMAT Pay', 'woo-beyounger-payment' ),
+				'default' => 'no',
+			),
+			'channel_bancomat_pay' => array(
+				'title'   => __( 'BANCOMAT Pay Channel', 'woo-beyounger-payment' ),
+				'type'    => 'select',
+				'default' => 'preferred',
+				'options' => array(
+					'preferred' => __( 'Preferred Channel', 'woo-beyounger-payment' ),
+					'standard'  => __( 'Standard Channel', 'woo-beyounger-payment' ),
+				),
+			),
+			'title_bancomat_pay' => array(
+				'title'   => __( 'BANCOMAT Pay Title', 'woo-beyounger-payment' ),
+				'type'    => 'text',
+				'default' => __( 'BANCOMAT Pay', 'woo-beyounger-payment' ),
+			),
+			'description_bancomat_pay' => array(
+				'title'   => __( 'BANCOMAT Pay Description', 'woo-beyounger-payment' ),
+				'type'    => 'textarea',
+				'default' => __( 'Pay with BANCOMAT Pay and confirm the payment on your phone.', 'woo-beyounger-payment' ),
+			),
+			'min_order_amount_bancomat_pay' => array(
+				'title'             => __( 'BANCOMAT Pay Minimum Order Amount', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide BANCOMAT Pay when the current order total is below this amount. Default is 0; empty means no minimum.', 'woo-beyounger-payment' ),
+				'default'           => '0',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
+			'max_order_amount_bancomat_pay' => array(
+				'title'             => __( 'BANCOMAT Pay Maximum Order Amount', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide BANCOMAT Pay when the current order total is above this amount. Default is 500; empty means no maximum.', 'woo-beyounger-payment' ),
+				'default'           => '500',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
+			'successful_payment_limit_bancomat_pay' => array(
+				'title'             => __( 'BANCOMAT Pay Successful Payment Limit (Preferred Customers)', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide BANCOMAT Pay for Preferred Customers when their successful payments exceed this amount today. Default is 5000; empty means no limit.', 'woo-beyounger-payment' ),
+				'default'           => '5000',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
+			'successful_payment_limit_standard_bancomat_pay' => array(
+				'title'             => __( 'BANCOMAT Pay Successful Payment Limit (Standard Customers)', 'woo-beyounger-payment' ),
+				'type'              => 'number',
+				'description'       => __( 'Hide BANCOMAT Pay for Standard Customers when their successful payments exceed this amount today. Empty means no limit (default).', 'woo-beyounger-payment' ),
+				'default'           => '',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => '0.01',
+				),
+				'desc_tip'          => true,
+			),
 			'debug'           => array(
 				'title'       => __( 'Debug Log', 'woo-beyounger-payment' ),
 				'type'        => 'checkbox',
@@ -2920,4 +3196,112 @@ class WC_Gateway_Beyounger_Card_To_Crypto extends WC_Gateway_Beyounger {
 	 * @var string
 	 */
 	protected $icon_file = 'card.svg';
+}
+
+/**
+ * iDEAL hosted checkout via BeyoungerPay.
+ */
+class WC_Gateway_Beyounger_Ideal extends WC_Gateway_Beyounger {
+
+	/** @var string */
+	protected $gateway_id = 'beyounger_ideal';
+
+	/** @var string */
+	protected $variant_key = 'ideal';
+
+	/** @var string */
+	protected $method_type = '13';
+
+	/** @var string */
+	protected $request_type = '1';
+
+	/** @var string */
+	protected $default_title = 'iDEAL';
+
+	/** @var string */
+	protected $default_description = 'Pay through your bank with iDEAL.';
+
+	/** @var string */
+	protected $icon_file = 'ideal-wero.svg';
+}
+
+/**
+ * BLIK hosted checkout via BeyoungerPay.
+ */
+class WC_Gateway_Beyounger_Blik extends WC_Gateway_Beyounger {
+
+	/** @var string */
+	protected $gateway_id = 'beyounger_blik';
+
+	/** @var string */
+	protected $variant_key = 'blik';
+
+	/** @var string */
+	protected $method_type = '15';
+
+	/** @var string */
+	protected $request_type = '1';
+
+	/** @var string */
+	protected $default_title = 'BLIK';
+
+	/** @var string */
+	protected $default_description = 'Pay with BLIK and confirm the payment in your banking app.';
+
+	/** @var string */
+	protected $icon_file = 'blik.svg';
+}
+
+/**
+ * PayU hosted checkout via BeyoungerPay.
+ */
+class WC_Gateway_Beyounger_PayU extends WC_Gateway_Beyounger {
+
+	/** @var string */
+	protected $gateway_id = 'beyounger_payu';
+
+	/** @var string */
+	protected $variant_key = 'payu';
+
+	/** @var string */
+	protected $method_type = '17';
+
+	/** @var string */
+	protected $request_type = '1';
+
+	/** @var string */
+	protected $default_title = 'PayU';
+
+	/** @var string */
+	protected $default_description = 'Pay securely with PayU through BeyoungerPay.';
+
+	/** @var string */
+	protected $icon_file = 'payu.svg';
+}
+
+/**
+ * BANCOMAT Pay hosted checkout via BeyoungerPay.
+ */
+class WC_Gateway_Beyounger_Bancomat_Pay extends WC_Gateway_Beyounger {
+
+	/** @var string */
+	protected $gateway_id = 'beyounger_bancomat_pay';
+
+	/** @var string */
+	protected $variant_key = 'bancomat_pay';
+
+	/** @var string */
+	protected $method_type = '16';
+
+	/** @var string */
+	protected $request_type = '1';
+
+	/** @var string */
+	protected $default_title = 'BANCOMAT Pay';
+
+	/** @var string */
+	protected $default_description = 'Pay with BANCOMAT Pay and confirm the payment on your phone.';
+
+	/** @var string */
+	protected $icon_file = 'bancomat-pay.svg';
 }

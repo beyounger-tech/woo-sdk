@@ -11,6 +11,10 @@
 		'beyounger_cash_app',
 		'beyounger_apple_pay',
 		'beyounger_card_to_crypto',
+		'beyounger_ideal',
+		'beyounger_blik',
+		'beyounger_payu',
+		'beyounger_bancomat_pay',
 	];
 	const tokenState = {
 		token: '',
@@ -217,6 +221,8 @@
 						style: {
 							height: '24px',
 							width: 'auto',
+							maxWidth: '120px',
+							objectFit: 'contain',
 						},
 					} );
 				} ),

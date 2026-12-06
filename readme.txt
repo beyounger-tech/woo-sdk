@@ -4,7 +4,7 @@ Tags: woocommerce, payment, beyoungerpay
 Requires at least: 6.0
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 1.0.14
+Stable tag: 1.0.15
 License: GPLv2 or later
 
 BeyoungerPay tokenized direct payment gateway for WooCommerce.
@@ -26,6 +26,8 @@ Implemented flows:
 * Create payment transactions through BeyoungerPay direct payment API.
 * For credit cards, render a Beyounger-hosted iframe card form and submit only `card[token]` to WordPress.
 * Show multiple BeyoungerPay payment methods at checkout.
+* Supports iDEAL (method_type 13), BLIK (15), PayU (17), and BANCOMAT Pay (16) through hosted checkout (request_type 1). Each has independent settings and is disabled by default.
+* Local methods use the order currency and actual billing details without automatic currency conversion or inferred country restrictions. Confirm supported currencies, payer requirements, and refund capabilities with BeyoungerPay before enabling.
 * Supports both WooCommerce classic checkout and Checkout Blocks.
 * Supports UTM whitelist visibility rules.
 * Supports per-payment-method single-order amount limits.

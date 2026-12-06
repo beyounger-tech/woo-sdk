@@ -322,3 +322,13 @@
 		grid-template-columns: 1fr;
 	}
 }
+
+/* Keep hosted payment brand marks within narrow checkout columns. */
+.woocommerce #payment .payment_method_beyounger_payu img,
+.woocommerce #payment .payment_method_beyounger_bancomat_pay img {
+	width: auto;
+	height: auto;
+	max-width: 120px;
+	max-height: 24px;
+	object-fit: contain;
+}

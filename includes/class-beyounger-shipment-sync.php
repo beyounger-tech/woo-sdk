@@ -33,7 +33,7 @@ class Beyounger_Shipment_Sync {
 	}
 
 	private static function eligible( $order ) {
-		return $order && in_array( $order->get_payment_method(), array( 'beyounger', 'beyounger_paypal', 'beyounger_google_pay', 'beyounger_cash_app', 'beyounger_apple_pay', 'beyounger_card_to_crypto' ), true );
+		return $order && in_array( $order->get_payment_method(), array( 'beyounger', 'beyounger_paypal', 'beyounger_google_pay', 'beyounger_cash_app', 'beyounger_apple_pay', 'beyounger_card_to_crypto', 'beyounger_ideal', 'beyounger_blik', 'beyounger_payu', 'beyounger_bancomat_pay' ), true );
 	}
 
 	public static function flush() {

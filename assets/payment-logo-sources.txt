@@ -1,0 +1,25 @@
+Official payment brand assets (retrieved 2026-11-20).
+Use according to the respective brand guidelines; trademarks belong to their owners.
+
+ideal-wero.svg
+https://stimmt-ideal-cms.ams3.cdn.digitaloceanspaces.com/Logos/iDEAL-Wero/iDEAL_Wero_Lockup_Yellow_Horizontal_RGB.svg
+
+blik.svg
+https://www.blik.com/images/content/18/blik-logo_5f76d581b69976_89158967.svg
+
+Brand guidelines:
+https://ideal.nl/ideal-wero-branding
+https://www.blik.com/en/documentation
+
+PayU and BANCOMAT Pay assets (retrieved 2026-11-23):
+
+payu.svg
+https://corporate.payu.com/wp-content/themes/global-website/assets/img/PAYU_dark_green.svg
+
+bancomat-pay.svg
+https://cdn.prod.website-files.com/681b6eccfc3b299f86073f96/685285f7c93c3df9b3cb7cb3_BANCOMATPAY_Logo_RGB_Azzurro%2BViola.svg
+
+Brand sources:
+https://corporate.payu.com/brand-portal/
+https://bancomat.it/bancomat-pay
+https://bancomat.it/press-kit
