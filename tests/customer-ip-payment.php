@@ -56,7 +56,7 @@ function set_transient( $key, $value, $expires ) {}
 class PaymentIntercepted extends RuntimeException {}
 function wp_remote_post( $url, $args ) {
 	$GLOBALS['requests'][] = $args['body'];
-	if ( $GLOBALS['order']->saved_ip !== $args['body']['customer']['ip'] ) {
+	if ( '' !== $args['body']['customer']['ip'] && $GLOBALS['order']->saved_ip !== $args['body']['customer']['ip'] ) {
 		throw new RuntimeException( 'Customer IP was not saved before HTTP request' );
 	}
 	throw new PaymentIntercepted();
@@ -73,6 +73,9 @@ $cases = array(
 	array( '', array( 'REMOTE_ADDR' => '10.0.0.2' ), '' ),
 	array( '', array( 'REMOTE_ADDR' => '8.8.8.8', 'HTTP_CF_CONNECTING_IP' => '9.9.9.9' ), '' ),
 	array( '', array( 'REMOTE_ADDR' => '9.9.9.9', 'SERVER_ADDR' => '9.9.9.9' ), '' ),
+	array( '', array(), '' ),
+	array( '10.0.0.1', array( 'REMOTE_ADDR' => '10.0.0.2' ), '' ),
+	array( '173.245.48.1', array( 'REMOTE_ADDR' => '173.245.48.1' ), '' ),
 );
 foreach ( $cases as $index => $case ) {
 	list( $saved, $_SERVER, $expected ) = $case;
@@ -81,12 +84,11 @@ foreach ( $cases as $index => $case ) {
 	$GLOBALS['requests'] = array();
 	$GLOBALS['notices'] = array();
 	try {
-		$result = $gateway->process_payment( 123 );
-		if ( '' !== $expected || 'failure' !== $result['result'] || $GLOBALS['requests'] || ! $GLOBALS['notices'] || null !== $GLOBALS['order']->saved_ip ) {
-			throw new RuntimeException( 'Invalid IP did not stop payment cleanly: ' . $index );
-		}
+		$gateway->process_payment( 123 );
+		throw new RuntimeException( 'Payment did not reach the API: ' . $index );
 	} catch ( PaymentIntercepted $exception ) {
-		if ( '' === $expected || $GLOBALS['requests'][0]['customer']['ip'] !== $expected || $GLOBALS['order']->saved_ip !== $expected ) {
+		$saved_expected = '' !== $expected ? $expected : $saved;
+		if ( count( $GLOBALS['requests'] ) !== 1 || $GLOBALS['requests'][0]['customer']['ip'] !== $expected || $GLOBALS['order']->saved_ip !== $saved_expected || $GLOBALS['notices'] ) {
 			throw new RuntimeException( 'Wrong payment IP: ' . $index );
 		}
 	}

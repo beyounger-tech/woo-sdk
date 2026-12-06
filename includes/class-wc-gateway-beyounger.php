@@ -750,14 +750,13 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 			(string) $order->get_customer_ip_address(),
 			$_SERVER
 		);
-		if ( '' === $customer_ip ) {
-			$this->log( 'Payment stopped: no usable customer IP. The current connection is missing a public address or uses an unrecognized proxy.', 'error' );
-			wc_add_notice( __( 'Unable to verify your connection address. Please contact the store to complete your payment.', 'woo-beyounger-payment' ), 'error' );
-			return array( 'result' => 'failure' );
+		if ( '' !== $customer_ip ) {
+			// build_payment_payload saves the order before the outgoing API request.
+			$order->set_customer_ip_address( $customer_ip );
+		} else {
+			$this->log( 'Customer IP could not be resolved reliably; continuing payment with an empty customer IP.', 'debug' );
 		}
-		// build_payment_payload saves the order before the outgoing API request.
-		$order->set_customer_ip_address( $customer_ip );
-		$payload  = $this->build_payment_payload( $order, $card_token );
+		$payload  = $this->build_payment_payload( $order, $card_token, $customer_ip );
 		$response = $this->post_to_beyounger( '/payment/transaction', $payload );
 
 			if ( is_wp_error( $response ) ) {
@@ -953,10 +952,12 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 	 * Build request payload for payment creation.
 	 *
 	 * @param WC_Order $order WooCommerce order.
+	 * @param string   $card_token Hosted card token.
+	 * @param string   $customer_ip Resolved customer IP, or empty when unavailable.
 	 *
 	 * @return array
 	 */
-	private function build_payment_payload( WC_Order $order, $card_token = '' ) {
+	private function build_payment_payload( WC_Order $order, $card_token = '', $customer_ip = '' ) {
 		$request_time = (string) time();
 		$order_id     = $this->is_card_gateway() ? $this->get_submitted_card_form_order_id() : '';
 		$order_id     = '' !== $order_id ? $order_id : $this->make_merchant_order_id( $order );
@@ -981,7 +982,7 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 			'callback_url' => $this->get_callback_url( $order ),
 			'customer'     => array(
 				'email' => $order->get_billing_email(),
-				'ip'    => $order->get_customer_ip_address(),
+				'ip'    => $customer_ip,
 			),
 			'billing'      => $this->build_billing_payload( $order ),
 			'product'      => rawurlencode( wp_json_encode( $this->build_product_payload( $order ) ) ),
