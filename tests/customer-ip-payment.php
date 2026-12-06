@@ -66,21 +66,20 @@ require_once dirname( __DIR__ ) . '/includes/class-wc-gateway-beyounger.php';
 $gateway = ( new ReflectionClass( 'WC_Gateway_Beyounger_PayPal' ) )->newInstanceWithoutConstructor();
 $gateway->settings = array( 'min_order_amount_paypal' => '', 'max_order_amount_paypal' => '', 'successful_payment_limit_paypal' => '' );
 $cases = array(
-	array( '', array( 'REMOTE_ADDR' => '8.8.8.8' ), '', '8.8.8.8' ),
-	array( '9.9.9.9', array( 'REMOTE_ADDR' => '8.8.8.8' ), '', '9.9.9.9' ),
-	array( '', array( 'REMOTE_ADDR' => '173.245.48.1', 'HTTP_CF_CONNECTING_IP' => '8.8.8.8' ), '', '8.8.8.8' ),
-	array( '', array( 'REMOTE_ADDR' => '10.0.0.2', 'HTTP_X_FORWARDED_FOR' => '9.9.9.9, 8.8.8.8' ), '10.0.0.2', '8.8.8.8' ),
-	array( '', array( 'REMOTE_ADDR' => '10.0.0.2' ), '', '' ),
-	array( '', array( 'REMOTE_ADDR' => '8.8.8.8', 'HTTP_CF_CONNECTING_IP' => '9.9.9.9' ), '', '' ),
-	array( '', array( 'REMOTE_ADDR' => '9.9.9.9', 'SERVER_ADDR' => '9.9.9.9' ), '', '' ),
+	array( '', array( 'REMOTE_ADDR' => '8.8.8.8' ), '8.8.8.8' ),
+	array( '9.9.9.9', array( 'REMOTE_ADDR' => '8.8.8.8' ), '9.9.9.9' ),
+	array( '', array( 'REMOTE_ADDR' => '173.245.48.1', 'HTTP_CF_CONNECTING_IP' => '8.8.8.8' ), '8.8.8.8' ),
+	array( '', array( 'REMOTE_ADDR' => '10.0.0.2', 'HTTP_X_FORWARDED_FOR' => '9.9.9.9, 8.8.8.8' ), '' ),
+	array( '', array( 'REMOTE_ADDR' => '10.0.0.2' ), '' ),
+	array( '', array( 'REMOTE_ADDR' => '8.8.8.8', 'HTTP_CF_CONNECTING_IP' => '9.9.9.9' ), '' ),
+	array( '', array( 'REMOTE_ADDR' => '9.9.9.9', 'SERVER_ADDR' => '9.9.9.9' ), '' ),
 );
 foreach ( $cases as $index => $case ) {
-	list( $saved, $_SERVER, $ranges, $expected ) = $case;
+	list( $saved, $_SERVER, $expected ) = $case;
 	$GLOBALS['order'] = new WC_Order();
 	$GLOBALS['order']->ip = $saved;
 	$GLOBALS['requests'] = array();
 	$GLOBALS['notices'] = array();
-	$gateway->settings['trusted_proxy_ranges'] = $ranges;
 	try {
 		$result = $gateway->process_payment( 123 );
 		if ( '' !== $expected || 'failure' !== $result['result'] || $GLOBALS['requests'] || ! $GLOBALS['notices'] || null !== $GLOBALS['order']->saved_ip ) {

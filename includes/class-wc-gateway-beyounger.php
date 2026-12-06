@@ -198,24 +198,6 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 				'description' => __( 'API key for live requests and live notifications.', 'woo-beyounger-payment' ),
 				'default'     => '',
 			),
-			'trusted_proxy_ranges' => array(
-				'title'       => __( 'Trusted Proxy IPs / CIDRs', 'woo-beyounger-payment' ),
-				'type'        => 'textarea',
-				'default'     => '',
-				'description' => __( 'Cloudflare official edge ranges are built in. For other reverse proxies, enter their exact IPs or CIDRs, one per line, including every trusted hop. Leave empty for direct connections or Cloudflare alone. Never enter all internet addresses. Incorrect configuration can block payments or trust forged IPs.', 'woo-beyounger-payment' ),
-			),
-			'trusted_proxy_header' => array(
-				'title'       => __( 'Trusted Proxy Client IP Header', 'woo-beyounger-payment' ),
-				'type'        => 'select',
-				'default'     => 'auto',
-				'options'     => array(
-					'auto'                 => __( 'Automatic (Cloudflare / X-Forwarded-For)', 'woo-beyounger-payment' ),
-					'HTTP_X_FORWARDED_FOR'  => 'X-Forwarded-For',
-					'HTTP_X_REAL_IP'        => 'X-Real-IP',
-					'HTTP_CF_CONNECTING_IP' => 'CF-Connecting-IP',
-				),
-				'description' => __( 'Automatic uses CF-Connecting-IP only for a direct Cloudflare edge connection, or X-Forwarded-For for your configured proxies. Override only to match the header your proxy overwrites (or appends for X-Forwarded-For). Do not trust headers forwarded unchanged from visitors.', 'woo-beyounger-payment' ),
-			),
 			'config_sync_secret' => array(
 				'title'       => __( 'Config Sync Secret', 'woo-beyounger-payment' ),
 				'type'        => 'password',
@@ -766,12 +748,10 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 
 		$customer_ip = Beyounger_Customer_IP::resolve(
 			(string) $order->get_customer_ip_address(),
-			$_SERVER,
-			$this->get_option( 'trusted_proxy_ranges', '' ),
-			$this->get_option( 'trusted_proxy_header', 'auto' )
+			$_SERVER
 		);
 		if ( '' === $customer_ip ) {
-			$this->log( 'Payment stopped: no usable customer IP. Check trusted proxy IP/header settings.', 'error' );
+			$this->log( 'Payment stopped: no usable customer IP. The current connection is missing a public address or uses an unrecognized proxy.', 'error' );
 			wc_add_notice( __( 'Unable to verify your connection address. Please contact the store to complete your payment.', 'woo-beyounger-payment' ), 'error' );
 			return array( 'result' => 'failure' );
 		}

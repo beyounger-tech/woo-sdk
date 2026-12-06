@@ -21,17 +21,14 @@ class Beyounger_Customer_IP {
 
 	/**
 	 * Prefer the saved order address; otherwise resolve the current payment request.
-	 * Proxy ranges and header selection must match the site's network configuration.
+	 * Recognize direct connections and Cloudflare edges without merchant settings.
 	 *
 	 * @param string $saved Saved order IP.
 	 * @param array  $server PHP request server variables.
-	 * @param string $proxy_ranges Trusted proxy IPs/CIDRs, separated by whitespace or commas.
-	 * @param string $header Header overwritten/appended by the trusted proxy.
 	 * @return string Valid public customer IP, or an empty string.
 	 */
-	public static function resolve( $saved, array $server, $proxy_ranges = '', $header = 'auto' ) {
-		$ranges = preg_split( '/[\s,]+/', trim( (string) $proxy_ranges ), -1, PREG_SPLIT_NO_EMPTY );
-		$ranges = array_merge( self::CLOUDFLARE_RANGES, $ranges );
+	public static function resolve( $saved, array $server ) {
+		$ranges = self::CLOUDFLARE_RANGES;
 		$saved  = self::normalize( $saved );
 		if ( self::is_customer( $saved, $server, $ranges ) ) {
 			return $saved;
@@ -43,44 +40,23 @@ class Beyounger_Customer_IP {
 		}
 
 		if ( self::is_trusted( $peer, $ranges ) ) {
-			if ( 'auto' === $header ) {
-				$header = self::is_trusted( $peer, self::CLOUDFLARE_RANGES ) ? 'HTTP_CF_CONNECTING_IP' : 'HTTP_X_FORWARDED_FOR';
-			}
-			if ( ! in_array( $header, array( 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_CF_CONNECTING_IP' ), true ) ) {
-				return '';
-			}
+			$header = 'HTTP_CF_CONNECTING_IP';
 			$value = isset( $server[ $header ] ) && is_string( $server[ $header ] ) ? $server[ $header ] : '';
 			if ( '' === $value || strlen( $value ) > 4096 ) {
 				return '';
 			}
-			if ( 'HTTP_X_FORWARDED_FOR' !== $header ) {
-				$ip = self::normalize( $value );
-				// Cloudflare Pseudo IPv4 overwrite mode preserves the actual IPv6 here.
-				if ( 'HTTP_CF_CONNECTING_IP' === $header && '' !== $ip && self::is_trusted( $ip, array( '240.0.0.0/4' ) ) && isset( $server['HTTP_CF_CONNECTING_IPV6'] ) ) {
-					$ip = self::normalize( $server['HTTP_CF_CONNECTING_IPV6'] );
-					if ( false === strpos( $ip, ':' ) ) {
-						return '';
-					}
-				}
-				return self::is_customer( $ip, $server, $ranges ) ? $ip : '';
-			}
-
-			// Walk from the nearest proxy: never accept an arbitrary leftmost value.
-			$chain = explode( ',', $value );
-			foreach ( array_reverse( $chain ) as $hop ) {
-				$ip = self::normalize( $hop );
-				if ( '' === $ip ) {
+			$ip = self::normalize( $value );
+			// Cloudflare Pseudo IPv4 overwrite mode preserves the actual IPv6 here.
+			if ( '' !== $ip && self::is_trusted( $ip, array( '240.0.0.0/4' ) ) && isset( $server['HTTP_CF_CONNECTING_IPV6'] ) ) {
+				$ip = self::normalize( $server['HTTP_CF_CONNECTING_IPV6'] );
+				if ( false === strpos( $ip, ':' ) ) {
 					return '';
 				}
-				if ( self::is_trusted( $ip, $ranges ) ) {
-					continue;
-				}
-				return self::is_customer( $ip, $server, $ranges ) ? $ip : '';
 			}
-			return '';
+			return self::is_customer( $ip, $server, $ranges ) ? $ip : '';
 		}
 
-		// Forwarding metadata without a configured trust boundary is ambiguous.
+		// Unknown proxy metadata cannot establish a trustworthy customer address.
 		foreach ( array( 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_CF_CONNECTING_IP', 'HTTP_FORWARDED' ) as $key ) {
 			if ( ! empty( $server[ $key ] ) ) {
 				return '';
