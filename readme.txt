@@ -4,7 +4,7 @@ Tags: woocommerce, payment, beyoungerpay
 Requires at least: 6.0
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 1.0.14
+Stable tag: 1.0.16
 License: GPLv2 or later
 
 BeyoungerPay tokenized direct payment gateway for WooCommerce.
@@ -39,6 +39,12 @@ Implemented flows:
 The plugin uses BeyoungerPay hosted card tokenization for credit cards. WordPress receives only the card token and never receives card numbers, expiry dates, or CVV values.
 
 == Installation ==
+
+Customer IP fallback (1.0.16): valid public order IPs are retained. Empty or unusable IPs are resolved from the current payment request and saved before calling the payment API. The plugin never calls an external "what is my IP" service, which would return the merchant server's outbound IP. It rejects private/reserved addresses, the known SERVER_ADDR and configured/built-in proxy addresses. This preserves existing saved customer data; it cannot verify the historical provenance of an otherwise valid saved IP or detect every unknown public proxy/VPN.
+
+Direct connections and direct Cloudflare edge connections work without additional proxy settings. The built-in Cloudflare IPv4/IPv6 ranges were checked against https://www.cloudflare.com/ips-v4/ and https://www.cloudflare.com/ips-v6/ on 2026-12-06. Automatic mode uses CF-Connecting-IP only when REMOTE_ADDR is in those ranges and supports Cloudflare Pseudo IPv4 via CF-Connecting-IPv6. Future range changes require a plugin update or adding the new official ranges with an explicit CF-Connecting-IP header selection. Custom Workers must preserve the original client address.
+
+For another CDN, reverse proxy, Cloudflare Tunnel, or a proxy between Cloudflare and PHP, configure Trusted Proxy IPs / CIDRs and the header the proxy overwrites/appends in WooCommerce > Settings > Payments > BeyoungerPay. Include every trusted hop, use narrow ranges and never trust the whole internet. Automatic mode uses X-Forwarded-For for configured non-Cloudflare peers, walking right to left and stopping at the first untrusted hop. Single-value headers must be overwritten by your trusted proxy. Unknown forwarding headers or private peers without a trusted configuration fail closed when fallback is required; the API is not called. If PHP has already restored REMOTE_ADDR but retains forwarding headers, configure the server to provide a consistent trusted chain. Server topology is not inferable with certainty from arbitrary request headers. Proxy settings are local admin settings and cannot be changed through config sync.
 
 1. Copy the `woo-beyounger-payment` directory into `wp-content/plugins/`.
 2. Activate "Woo Beyounger Payment" in WordPress admin.
@@ -217,6 +223,12 @@ Refund:
 `sha256(api_key + request_time + trade_email + transaction_no + amount)`
 
 == Changelog ==
+
+= 1.0.16 =
+* Based on 1.0.14; does not include the additional payment methods from 1.0.15.
+* Resolve and save a public customer IP from the current payment request when the saved order IP is empty or unusable.
+* Add local-only trusted proxy IP/CIDR and client header settings. Walk X-Forwarded-For from right to left; never blindly trust the leftmost address.
+* Reject private, reserved, known server and configured proxy addresses. Stop payment before the API call if no usable customer IP can be resolved.
 
 = 1.0.14 =
 * Require a billing phone number when a BeyoungerPay payment method is selected in classic or block checkout.
