@@ -3,7 +3,7 @@
  * Plugin Name: Woo Beyounger Payment
  * Plugin URI: https://beyounger.com/
  * Description: BeyoungerPay tokenized direct payment gateway for WooCommerce.
- * Version: 1.0.16
+ * Version: 1.0.17
  * Author: Carter Chen
  * Text Domain: woo-beyounger-payment
  * Domain Path: /languages
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WOO_BEYOUNGER_PAYMENT_VERSION', '1.0.16' );
+define( 'WOO_BEYOUNGER_PAYMENT_VERSION', '1.0.17' );
 define( 'WOO_BEYOUNGER_PAYMENT_FILE', __FILE__ );
 define( 'WOO_BEYOUNGER_PAYMENT_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -353,6 +353,11 @@ add_action( 'wp_ajax_nopriv_beyounger_card_context', 'woo_beyounger_payment_ajax
 function woo_beyounger_payment_get_utm_from_request() {
 	$utm = array();
 
+	// Keep only an eligibility marker; coupon contents do not affect traffic rules.
+	if ( isset( $_GET['coupon'] ) && is_string( $_GET['coupon'] ) && '' !== $_GET['coupon'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$utm['coupon'] = '1';
+	}
+
 	foreach ( array( 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content' ) as $key ) {
 		if ( isset( $_GET[ $key ] ) && '' !== (string) $_GET[ $key ] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$utm[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -413,6 +418,10 @@ function woo_beyounger_payment_get_current_raw_utm() {
  * @return bool
  */
 function woo_beyounger_payment_utm_is_whitelisted( array $utm, $raw_rules ) {
+	if ( isset( $utm['coupon'] ) && is_string( $utm['coupon'] ) && '' !== $utm['coupon'] ) {
+		return true;
+	}
+
 	foreach ( woo_beyounger_payment_parse_utm_rules( $raw_rules ) as $rule ) {
 		$matched = true;
 

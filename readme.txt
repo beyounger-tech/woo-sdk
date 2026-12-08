@@ -4,7 +4,7 @@ Tags: woocommerce, payment, beyoungerpay
 Requires at least: 6.0
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 1.0.16
+Stable tag: 1.0.17
 License: GPLv2 or later
 
 BeyoungerPay tokenized direct payment gateway for WooCommerce.
@@ -28,6 +28,7 @@ Implemented flows:
 * Show multiple BeyoungerPay payment methods at checkout.
 * Supports both WooCommerce classic checkout and Checkout Blocks.
 * Supports UTM whitelist visibility rules.
+* A non-empty URL `coupon` parameter also qualifies as whitelisted traffic without configuration, including `coupon=0`. Empty values do not qualify. Eligibility follows the existing 30-day traffic cookie behavior; coupon contents are not stored or validated as a discount code.
 * Supports per-payment-method single-order amount limits.
 * Supports per-payment-method daily successful payment limits.
 * Returning customers with a paid order older than 30 days and no refunds bypass UTM restrictions.
@@ -223,6 +224,10 @@ Refund:
 `sha256(api_key + request_time + trade_email + transaction_no + amount)`
 
 == Changelog ==
+
+= 1.0.17 =
+* Treat any non-empty URL coupon parameter, including coupon=0, as whitelisted traffic without additional settings.
+* Preserve coupon traffic eligibility across checkout redirects using the existing traffic cookies. Empty coupon values do not qualify.
 
 = 1.0.16 =
 * Based on 1.0.14; does not include the additional payment methods from 1.0.15.

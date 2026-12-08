@@ -2110,12 +2110,16 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 	 * @return bool
 	 */
 	private function matches_utm_whitelist() {
+		$utm = function_exists( 'woo_beyounger_payment_get_current_utm' ) ? woo_beyounger_payment_get_current_utm() : array();
+		if ( isset( $utm['coupon'] ) && is_string( $utm['coupon'] ) && '' !== $utm['coupon'] ) {
+			return true;
+		}
+
 		$rules = $this->parse_utm_whitelist( $this->get_option( 'utm_whitelist', '' ) );
 		if ( empty( $rules ) ) {
 			return false;
 		}
 
-		$utm = function_exists( 'woo_beyounger_payment_get_current_utm' ) ? woo_beyounger_payment_get_current_utm() : array();
 		if ( empty( $utm ) ) {
 			return false;
 		}
@@ -2450,6 +2454,9 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 		} elseif ( ! empty( $utm['utm_source'] ) ) {
 			$source_type = 'utm_source';
 			$source      = $utm['utm_source'];
+		} elseif ( isset( $utm['coupon'] ) && '' !== $utm['coupon'] ) {
+			$source_type = 'coupon';
+			$source      = 'coupon';
 		} elseif ( '' !== $referer ) {
 			$source_type = 'referer';
 			$source      = (string) wp_parse_url( $referer, PHP_URL_HOST );
