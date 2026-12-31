@@ -8,6 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/class-beyounger-customer-ip.php';
+require_once __DIR__ . '/class-beyounger-transaction-host.php';
 
 /**
  * WooCommerce payment gateway for BeyoungerPay cashier.
@@ -88,13 +89,12 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 	public function __construct() {
 		$this->id                 = $this->gateway_id;
 		$this->icon               = plugins_url( 'assets/' . $this->icon_file, WOO_BEYOUNGER_PAYMENT_FILE );
-		$this->has_fields         = 'card' === $this->variant_key;
 		$this->method_title       = sprintf(
 			/* translators: %s: payment method title */
 			__( 'BeyoungerPay - %s', 'woo-beyounger-payment' ),
 			$this->get_default_title()
 		);
-		$this->method_description = __( 'Accept payments through BeyoungerPay. Card payments use a hosted tokenized card form so card numbers are not handled by WordPress.', 'woo-beyounger-payment' );
+		$this->method_description = __( 'Accept payments through BeyoungerPay. Choose Hosted Checkout or an embedded card form for credit cards.', 'woo-beyounger-payment' );
 		$this->supports           = array( 'products', 'refunds' );
 
 		$this->init_form_fields();
@@ -104,6 +104,7 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 			$this->settings = get_option( 'woocommerce_beyounger_settings', array() );
 		}
 
+		$this->has_fields  = $this->uses_card_form();
 		$this->title       = $this->get_option( 'title_' . $this->variant_key, $this->get_default_title() );
 		$this->description = $this->get_option( 'description_' . $this->variant_key, $this->get_default_description() );
 		$this->enabled     = ( 'yes' === $this->get_option( 'enabled', 'no' ) && 'yes' === $this->get_option( 'enabled_' . $this->variant_key, 'no' ) ) ? 'yes' : 'no';
@@ -113,6 +114,54 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 		if ( $this->is_primary_gateway() ) {
 			add_action( 'woocommerce_api_wc_gateway_beyounger', array( $this, 'handle_webhook' ) );
 		}
+	}
+
+	public function generate_card_mode_html( $key, $data ) {
+		$name = $this->get_field_key( $key );
+		$mode = $this->get_option( $key, 'hosted' );
+		ob_start();
+		?>
+		<tr>
+			<th scope="row"><?php echo esc_html( $data['title'] ); ?></th>
+			<td class="forminp"><fieldset>
+				<?php foreach ( $data['options'] as $value => $label ) : ?>
+					<label><input type="radio" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" <?php checked( $mode, $value ); ?> />
+						<?php echo esc_html( $label ); ?></label><br />
+				<?php endforeach; ?>
+			</fieldset></td>
+		</tr>
+		<?php
+		return ob_get_clean();
+	}
+
+	public function validate_card_mode_field( $key, $value ) {
+		return 'iframe' === $value ? 'iframe' : 'hosted';
+	}
+
+	private function transaction_host_field( $sandbox ) {
+		return array(
+			'title'       => $sandbox ? __( 'Sandbox Host', 'woo-beyounger-payment' ) : __( 'Live Host', 'woo-beyounger-payment' ),
+			'type'        => 'url',
+			'default'     => '',
+			'placeholder' => Beyounger_Transaction_Host::automatic( $sandbox ),
+			'description' => __( 'Order creation for all payment methods. Leave blank to use the site domain automatically. Enter an HTTPS origin without a path. Configure DNS and HTTPS before use.', 'woo-beyounger-payment' ),
+		);
+	}
+
+	public function validate_live_host_field( $key, $value ) {
+		return $this->validate_transaction_host( $value );
+	}
+
+	public function validate_sandbox_host_field( $key, $value ) {
+		return $this->validate_transaction_host( $value );
+	}
+
+	private function validate_transaction_host( $value ) {
+		$host = Beyounger_Transaction_Host::normalize( $value );
+		if ( '' === $host && '' !== trim( (string) $value ) ) {
+			throw new Exception( __( 'Enter an HTTPS host such as https://cashier.example.com without a path, credentials or query string.', 'woo-beyounger-payment' ) );
+		}
+		return $host;
 	}
 
 	/**
@@ -163,6 +212,8 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 				),
 				'desc_tip'    => true,
 			),
+			'live_host'       => $this->transaction_host_field( false ),
+			'sandbox_host'    => $this->transaction_host_field( true ),
 				'webhook_url'     => array(
 					'title'       => __( 'Notification URL', 'woo-beyounger-payment' ),
 					'type'        => 'title',
@@ -231,6 +282,15 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 				'type'    => 'checkbox',
 				'label'   => __( 'Show Credit Card', 'woo-beyounger-payment' ),
 				'default' => 'yes',
+			),
+			'card_payment_mode' => array(
+				'title'   => __( 'Credit Card Payment Mode', 'woo-beyounger-payment' ),
+				'type'    => 'card_mode',
+				'default' => 'hosted',
+				'options' => array(
+					'iframe' => __( 'On-site payment (iframe / Token)', 'woo-beyounger-payment' ),
+					'hosted' => __( 'Redirect (Hosted Checkout)', 'woo-beyounger-payment' ),
+				),
 			),
 			'channel_card' => array(
 				'title'   => __( 'Credit Card Channel', 'woo-beyounger-payment' ),
@@ -732,7 +792,7 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 		}
 
 		$card_token = '';
-		if ( $this->is_card_gateway() ) {
+		if ( $this->uses_card_form() ) {
 			$card_token = $this->get_card_token_from_request();
 			if ( '' === $card_token ) {
 				wc_add_notice( __( 'Please complete the secure card form before placing the order.', 'woo-beyounger-payment' ), 'error' );
@@ -761,7 +821,7 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 
 			if ( is_wp_error( $response ) ) {
 				$this->log( 'Payment request failed: ' . $response->get_error_message(), 'error' );
-				if ( $this->is_card_gateway() ) {
+				if ( $this->uses_card_form() ) {
 					$this->clear_card_form_order_id();
 				}
 				wc_add_notice( __( 'Payment service is temporarily unavailable. Please try again.', 'woo-beyounger-payment' ), 'error' );
@@ -771,7 +831,7 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 		$parsed = $this->parse_response( $response );
 			if ( is_wp_error( $parsed ) ) {
 				$this->log( 'Payment response parse failed: ' . $parsed->get_error_message(), 'error' );
-				if ( $this->is_card_gateway() ) {
+				if ( $this->uses_card_form() ) {
 					$this->clear_card_form_order_id();
 				}
 				wc_add_notice( __( 'Payment service returned an invalid response. Please try again.', 'woo-beyounger-payment' ), 'error' );
@@ -781,7 +841,7 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 			if ( '200' !== (string) $parsed['code'] ) {
 				$message = ! empty( $parsed['message'] ) ? $parsed['message'] : __( 'Payment request was declined.', 'woo-beyounger-payment' );
 				$this->log( 'Payment declined for order ' . $order->get_id() . ': ' . $message, 'warning' );
-				if ( $this->is_card_gateway() ) {
+				if ( $this->uses_card_form() ) {
 					$this->clear_card_form_order_id();
 					$message .= ' ' . __( 'Please refresh checkout and re-enter the card details before trying again.', 'woo-beyounger-payment' );
 				}
@@ -959,7 +1019,7 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 	 */
 	private function build_payment_payload( WC_Order $order, $card_token = '', $customer_ip = '' ) {
 		$request_time = (string) time();
-		$order_id     = $this->is_card_gateway() ? $this->get_submitted_card_form_order_id() : '';
+		$order_id     = $this->uses_card_form() ? $this->get_submitted_card_form_order_id() : '';
 		$order_id     = '' !== $order_id ? $order_id : $this->make_merchant_order_id( $order );
 		$amount       = wc_format_decimal( $order->get_total(), 2 );
 		$currency     = $order->get_currency();
@@ -989,7 +1049,7 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 			'extra'        => wp_json_encode( $this->build_extra_payload( $order, $traffic ) ),
 		);
 
-		if ( $this->is_card_gateway() && '' !== $card_token ) {
+		if ( $this->uses_card_form() && '' !== $card_token ) {
 			$payload['card[token]'] = $card_token;
 			$payload['allowed_card_brands'] = implode( ',', $this->get_supported_card_types( $traffic['custom_fd14'] ) );
 		}
@@ -1027,7 +1087,7 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 	 * Output payment fields for the hosted card form.
 	 */
 	public function payment_fields() {
-		if ( ! $this->is_card_gateway() ) {
+		if ( ! $this->uses_card_form() ) {
 			parent::payment_fields();
 			return;
 		}
@@ -1357,19 +1417,29 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 	 */
 	private function post_to_beyounger( $path, array $payload ) {
 		$url = $this->get_base_url() . $path;
+		$transaction = '/payment/transaction' === $path;
+		if ( $transaction ) {
+			$sandbox = $this->is_sandbox();
+			$custom  = trim( (string) $this->get_option( $sandbox ? 'sandbox_host' : 'live_host', '' ) );
+			$host    = '' === $custom ? Beyounger_Transaction_Host::automatic( $sandbox ) : Beyounger_Transaction_Host::normalize( $custom );
+			if ( ! $host ) {
+				return new WP_Error( 'beyounger_invalid_host', 'Configure a valid HTTPS host for payment creation.' );
+			}
+			$url = $host . '/gateway' . $path;
+		}
 
 		$this->log( 'POST ' . $url . ' payload: ' . wp_json_encode( $this->redact_payload( $payload ) ), 'debug' );
 
-		return wp_remote_post(
-			$url,
-			array(
-				'timeout' => 30,
-				'headers' => array(
-					'Content-Type' => 'application/x-www-form-urlencoded; charset=UTF-8',
-				),
-				'body'    => $payload,
-			)
+		$args = array(
+			'timeout' => 30,
+			'headers' => array( 'Content-Type' => 'application/x-www-form-urlencoded; charset=UTF-8' ),
+			'body'    => $payload,
 		);
+		if ( $transaction ) {
+			$args['reject_unsafe_urls'] = true;
+			$args['redirection']       = 0;
+		}
+		return wp_remote_post( $url, $args );
 	}
 
 	/**
@@ -1690,7 +1760,7 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 			'sandbox'      => $this->is_sandbox() ? '1' : '0',
 		);
 
-		if ( $this->is_card_gateway() ) {
+		if ( $this->uses_card_form() ) {
 			$args['allowed_card_brands'] = implode( ',', $this->get_supported_card_types() );
 		}
 
@@ -1736,6 +1806,10 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 		return 'card' === $this->variant_key;
 	}
 
+	public function uses_card_form() {
+		return $this->is_card_gateway() && '3' === $this->get_request_type();
+	}
+
 	/**
 	 * Get the checkout amount for pre-order card tokenization.
 	 *
@@ -1765,7 +1839,7 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 	/** Issue a new signed card iframe context after a failed checkout attempt. */
 	public function refresh_card_form_context() {
 		check_ajax_referer( 'beyounger_card_context', 'nonce' );
-		if ( 'yes' !== $this->enabled ) {
+		if ( ! $this->uses_card_form() || 'yes' !== $this->enabled ) {
 			wp_send_json_error( array( 'message' => 'Card payment is unavailable.' ), 403 );
 		}
 		$order = null;
@@ -1873,7 +1947,7 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 	 * Clear tokenization order ID after a payment attempt leaves checkout.
 	 */
 	private function clear_card_form_order_id() {
-		if ( WC()->session ) {
+		if ( $this->uses_card_form() && WC()->session ) {
 			WC()->session->__unset( 'beyounger_card_form_order_id' );
 		}
 	}
@@ -1984,7 +2058,8 @@ class WC_Gateway_Beyounger extends WC_Payment_Gateway {
 	 * @return string
 	 */
 	private function get_request_type() {
-		return sanitize_text_field( apply_filters( 'woo_beyounger_payment_request_type', $this->request_type, $this->variant_key, $this ) );
+		$type = $this->is_card_gateway() && 'iframe' !== $this->get_option( 'card_payment_mode', 'hosted' ) ? '1' : $this->request_type;
+		return sanitize_text_field( apply_filters( 'woo_beyounger_payment_request_type', $type, $this->variant_key, $this ) );
 	}
 
 	/**

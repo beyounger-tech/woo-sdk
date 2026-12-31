@@ -116,7 +116,7 @@
 		}
 	}
 
-	document.addEventListener( 'change', function ( event ) {
+	function handlePaymentChange( event ) {
 		if ( ! event.target || event.target.name !== 'radio-control-wc-payment-method-options' ) {
 			return;
 		}
@@ -126,7 +126,7 @@
 				hideCardFrame();
 			}
 		}, 0 );
-	}, true );
+	}
 
 	function resolveTokenWaiters( token ) {
 		const waiters = tokenState.waiters.splice( 0 );
@@ -226,6 +226,7 @@
 	}
 
 	function createCardContent( settings, description ) {
+		document.addEventListener( 'change', handlePaymentChange, true );
 		return function CardContent( props ) {
 			const element = window.wp.element;
 			const eventRegistration = props && props.eventRegistration ? props.eventRegistration : {};
@@ -444,7 +445,7 @@
 		const label = decode( settings.title || 'Credit card' );
 		const description = settings.description ? decode( settings.description ) : '';
 		const Label = createLabel( settings, label );
-		const Content = 'beyounger' === name
+		const Content = 'beyounger' === name && settings.cardForm && settings.cardForm.url
 			? createCardContent( settings, description )
 			: function () {
 				return window.wp.element.createElement( 'span', null, description );

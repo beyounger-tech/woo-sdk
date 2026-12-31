@@ -87,7 +87,7 @@ final class WC_Gateway_Beyounger_Blocks extends \Automattic\WooCommerce\Blocks\P
 			'supports'    => array_filter( $this->gateway ? $this->gateway->supports : array( 'products' ) ),
 		);
 
-		if ( 'beyounger' === $this->name && $this->gateway && method_exists( $this->gateway, 'get_card_form_context' ) ) {
+		if ( 'beyounger' === $this->name && $this->gateway && $this->gateway->uses_card_form() ) {
 			$data['description'] = '';
 			$data['cardForm'] = $this->gateway->get_card_form_context();
 		}

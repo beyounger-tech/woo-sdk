@@ -3,13 +3,17 @@
 define( 'ABSPATH', __DIR__ );
 define( 'DAY_IN_SECONDS', 86400 );
 define( 'MONTH_IN_SECONDS', 2592000 );
-define( 'WOO_BEYOUNGER_PAYMENT_VERSION', '1.0.16' );
+define( 'WOO_BEYOUNGER_PAYMENT_VERSION', '1.0.18' );
 class WC_Payment_Gateway {
 	public $settings = array();
+	public function payment_fields() { echo 'description'; }
 	public function get_option( $key, $default = '' ) { return $this->settings[ $key ] ?? $default; }
 }
 class WC_Order {
 	public $ip = '';
+	public $status = '';
+	public function is_paid() { return false; }
+	public function update_status( $status, $message ) { $this->status = $status; }
 	public $saved_ip = null;
 	public function needs_payment() { return true; }
 	public function get_billing_phone() { return '123456789'; }
@@ -38,6 +42,7 @@ function get_current_user_id() { return 0; }
 function wp_get_current_user() { return false; }
 function WC() { return new class {
 	public $customer = null;
+	public $session = null;
 	public function api_request_url( $endpoint ) { return 'https://example.test/' . $endpoint; }
 }; }
 function absint( $value ) { return abs( (int) $value ); }
@@ -47,17 +52,25 @@ function apply_filters( $name, $value, ...$args ) { return $value; }
 function sanitize_text_field( $value ) { return $value; }
 function sanitize_email( $value ) { return $value; }
 function esc_url_raw( $value ) { return $value; }
-function home_url( $path ) { return 'https://example.test' . $path; }
+function home_url( $path ) { return ( $GLOBALS['site'] ?? 'https://example.test' ) . $path; }
 function wc_get_checkout_url() { return 'https://example.test/checkout/'; }
 function wc_get_endpoint_url( $endpoint, $id, $url ) { return $url . $endpoint . '/' . $id; }
 function add_query_arg( $args, $url ) { return $url . '?' . http_build_query( $args ); }
 function wp_json_encode( $value ) { return json_encode( $value ); }
 function set_transient( $key, $value, $expires ) {}
+function wp_unslash( $value ) { return $value; }
+function is_wp_error( $value ) { return $value instanceof WP_Error; }
+function wp_remote_retrieve_body( $response ) { return $response['body']; }
+function wp_remote_retrieve_response_code( $response ) { return 200; }
 class PaymentIntercepted extends RuntimeException {}
 function wp_remote_post( $url, $args ) {
 	$GLOBALS['requests'][] = $args['body'];
 	if ( '' !== $args['body']['customer']['ip'] && $GLOBALS['order']->saved_ip !== $args['body']['customer']['ip'] ) {
 		throw new RuntimeException( 'Customer IP was not saved before HTTP request' );
+	}
+	$GLOBALS['last_url'] = $url;
+	if ( ! empty( $GLOBALS['simulate_redirect'] ) ) {
+		return array( 'body' => json_encode( array( 'code' => '200', 'data' => array( 'pay_url' => 'https://pay.example.test/start' ) ) ) );
 	}
 	throw new PaymentIntercepted();
 }

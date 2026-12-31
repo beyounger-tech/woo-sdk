@@ -4,10 +4,10 @@ Tags: woocommerce, payment, beyoungerpay
 Requires at least: 6.0
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 1.0.16
+Stable tag: 1.0.18
 License: GPLv2 or later
 
-BeyoungerPay tokenized direct payment gateway for WooCommerce.
+BeyoungerPay hosted checkout and tokenized card payments for WooCommerce.
 
 == Description ==
 
@@ -24,7 +24,7 @@ This plugin adds a BeyoungerPay payment method to WooCommerce.
 Implemented flows:
 
 * Create payment transactions through BeyoungerPay direct payment API.
-* For credit cards, render a Beyounger-hosted iframe card form and submit only `card[token]` to WordPress.
+* Credit cards use Hosted Checkout by default. Select on-site payment to use the tokenized iframe.
 * Show multiple BeyoungerPay payment methods at checkout.
 * Supports both WooCommerce classic checkout and Checkout Blocks.
 * Supports UTM whitelist visibility rules.
@@ -36,7 +36,11 @@ Implemented flows:
 * Submit WooCommerce refunds to BeyoungerPay.
 * Supports sandbox and live credentials.
 
-The plugin uses BeyoungerPay hosted card tokenization for credit cards. WordPress receives only the card token and never receives card numbers, expiry dates, or CVV values.
+Credit Card Payment Mode defaults to Redirect (Hosted Checkout) on new installs and upgrades. Customers enter card details at the returned pay_url. On-site mode uses an iframe and submits a card token. The signed allowed_card_brands extension applies to on-site mode. The hosted cashier controls card acceptance for redirects.
+
+Live Host and Sandbox Host apply to transaction creation for all payment methods. Leave either blank to derive its HTTPS origin from the WordPress home URL. For shop.example.co.uk the defaults are https://cashier.example.co.uk and https://cashier-sandbox.example.co.uk. Set up DNS, TLS and payment routing before enabling checkout. Enter a trusted HTTPS origin without a path to override the default. Localhost and IP sites require an override. The plugin appends /gateway/payment/transaction. Refunds, iframe and shipment endpoints stay unchanged.
+
+Domain matching uses a local ASCII snapshot of https://publicsuffix.org/list/public_suffix_list.dat (MPL 2.0).
 
 == Installation ==
 
@@ -76,7 +80,7 @@ The config API reads and updates supported_card_types_preferred and supported_ca
 
 Config responses include plugin_version and supported_config_keys. Admin displays the reported version and disables unsupported fields with a plugin-update notice. An explicit capability list takes precedence. For legacy plugins without a list, admin uses returned fields plus source-verified capabilities: 1.0.7 supports amount ranges and original daily limits for the first five methods; 1.0.8 adds Card to crypto; 1.0.9/1.0.10 also support all six channel settings. This avoids disabling supported but never-saved settings omitted by legacy exports. New Standard Customers limits and card-type settings are not inferred for these old versions. Unknown versions rely on returned fields only. Admin submits changed fields only, rechecks capabilities and config_version before writing, and compares each requested value against both the update response and a subsequent GET. Equivalent decimal formats and card-brand ordering compare equal. Missing or different values produce a verification error instead of a success message. Legacy plugin versions may replace explicitly blank amount limits with defaults; version 1.0.11 preserves blank as unlimited.
 
-The plugin sends allowed_card_brands as a comma-separated list to the hosted card form and the payment API. For requests containing this field, append "|allowed_card_brands=" followed by its exact value to the existing payment signature input before hashing. Deploy the gateway changes BEFORE this plugin: Merchant/Main verifies this signed policy, Misc/CardBrands supplies the same brand ranges and lengths to PHP and JavaScript, and Transaction/Main enforces both the stored token policy and the current payment policy. Legacy requests without this field retain their previous signature; allowed_card_brand=visa remains supported for older plugins. Card number length and Luhn checks are separate from brand permission checks.
+In on-site mode the plugin sends allowed_card_brands as a comma-separated list to the hosted card form and the payment API. For requests containing this field, append "|allowed_card_brands=" followed by its exact value to the existing payment signature input before hashing. Deploy the gateway changes BEFORE this plugin: Merchant/Main verifies this signed policy, Misc/CardBrands supplies the same brand ranges and lengths to PHP and JavaScript, and Transaction/Main enforces both the stored token policy and the current payment policy. Legacy requests without this field retain their previous signature; allowed_card_brand=visa remains supported for older plugins. Card number length and Luhn checks are separate from brand permission checks.
 
 `google`
 
@@ -223,6 +227,11 @@ Refund:
 `sha256(api_key + request_time + trade_email + transaction_no + amount)`
 
 == Changelog ==
+
+= 1.0.18 =
+
+* Default credit cards to Hosted Checkout and retain optional iframe tokenization.
+* Derive transaction hosts from the store domain and allow separate live and sandbox overrides.
 
 = 1.0.16 =
 * Based on 1.0.14; does not include the additional payment methods from 1.0.15.

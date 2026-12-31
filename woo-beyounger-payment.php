@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Woo Beyounger Payment
  * Plugin URI: https://beyounger.com/
- * Description: BeyoungerPay tokenized direct payment gateway for WooCommerce.
- * Version: 1.0.16
+ * Description: BeyoungerPay hosted checkout and tokenized card payments for WooCommerce.
+ * Version: 1.0.18
  * Author: Carter Chen
  * Text Domain: woo-beyounger-payment
  * Domain Path: /languages
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WOO_BEYOUNGER_PAYMENT_VERSION', '1.0.16' );
+define( 'WOO_BEYOUNGER_PAYMENT_VERSION', '1.0.18' );
 define( 'WOO_BEYOUNGER_PAYMENT_FILE', __FILE__ );
 define( 'WOO_BEYOUNGER_PAYMENT_PATH', plugin_dir_path( __FILE__ ) );
 
